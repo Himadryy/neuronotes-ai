@@ -6,7 +6,7 @@ import { Target } from 'lucide-react';
 
 export default function QuizPage() {
   return (
-    <div className="min-h-full pb-16 px-6 md:px-8 lg:px-10">
+    <div className="h-full pb-16 px-6 md:px-8 lg:px-10">
       <div className="max-w-6xl mx-auto space-y-10">
         {/* Header */}
         <motion.header 

@@ -21,18 +21,24 @@ export default function UploadPage() {
   const [error, setError] = useState<string | null>(null);
 
   const handleFileUpload = async (uploadedFile: File) => {
+    console.log("File upload started for:", uploadedFile.name);
     setIsUploading(true);
     setError(null);
     setSummary('');
     setLocalText('');
 
     try {
+      console.log("Calling uploadNotes API...");
       const response = await uploadNotes(uploadedFile);
+      console.log("API response received:", response);
       const cleanText = DOMPurify.sanitize(response.text);
+      console.log("Text sanitized, setting states...");
       setLocalText(cleanText);
       setExtractedText(cleanText);
       setFileName(uploadedFile.name);
+      console.log("Upload process completed successfully.");
     } catch (err: unknown) {
+      console.error("Upload failed with error:", err);
       if (err instanceof Error) {
         setError(err.message);
       } else {
@@ -65,7 +71,7 @@ export default function UploadPage() {
   };
 
   return (
-    <div className="min-h-full pb-16 px-6 md:px-8 lg:px-10">
+    <div className="h-full pb-16 px-6 md:px-8 lg:px-10">
       <div className="max-w-7xl mx-auto space-y-10">
         {/* Header */}
         <motion.header 
@@ -118,7 +124,7 @@ export default function UploadPage() {
               className="grid grid-cols-1 lg:grid-cols-2 gap-8"
             >
               {/* Extracted Text Column */}
-              <div className="flex flex-col h-[600px] glass-panel rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative group">
+              <div className="flex flex-col h-[600px] glass-neon rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative group">
                 {/* Gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 via-transparent to-transparent pointer-events-none rounded-2xl" />
                 
@@ -139,7 +145,7 @@ export default function UploadPage() {
                     whileTap={{ scale: 0.95 }}
                     onClick={handleGenerateSummary}
                     disabled={isSummarizing || !localText}
-                    className="btn-gradient flex items-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                    className="btn-neon flex items-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                   >
                     {isSummarizing ? (
                       <>
@@ -172,7 +178,7 @@ export default function UploadPage() {
               </div>
 
               {/* AI Summary Column */}
-              <div className="flex flex-col h-[600px] glass-panel rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative">
+              <div className="flex flex-col h-[600px] glass-neon rounded-2xl overflow-hidden border border-white/10 shadow-2xl relative">
                 {/* Gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-tl from-purple-500/5 via-transparent to-transparent pointer-events-none rounded-2xl" />
                 

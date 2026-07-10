@@ -73,12 +73,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Load from session storage on mount
   useEffect(() => {
     try {
-      const savedText = sessionStorage.getItem('neuronotes_text');
-      const savedName = sessionStorage.getItem('neuronotes_filename');
-      const savedSummary = sessionStorage.getItem('neuronotes_summary');
-      const savedMessages = sessionStorage.getItem('neuronotes_messages');
-      const savedGraph = sessionStorage.getItem('neuronotes_graph');
-      const savedQuiz = sessionStorage.getItem('neuronotes_quiz');
+      const savedText = localStorage.getItem('neuronotes_text');
+      const savedName = localStorage.getItem('neuronotes_filename');
+      const savedSummary = localStorage.getItem('neuronotes_summary');
+      const savedMessages = localStorage.getItem('neuronotes_messages');
+      const savedGraph = localStorage.getItem('neuronotes_graph');
+      const savedQuiz = localStorage.getItem('neuronotes_quiz');
 
       if (savedText) setExtractedText(savedText);
       if (savedName) setFileName(savedName);
@@ -87,29 +87,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (savedGraph) setGraphData(JSON.parse(savedGraph));
       if (savedQuiz) setQuizData(JSON.parse(savedQuiz));
     } catch (e) {
-      console.error("Failed to load state from sessionStorage:", e);
+      console.error("Failed to load state from localStorage:", e);
     }
   }, []);
 
   const handleSetExtractedText = (text: string) => {
     setExtractedText(text);
-    sessionStorage.setItem('neuronotes_text', text);
+    localStorage.setItem('neuronotes_text', text);
   };
 
   const handleSetFileName = (name: string) => {
     setFileName(name);
-    sessionStorage.setItem('neuronotes_filename', name);
+    localStorage.setItem('neuronotes_filename', name);
   };
 
   const handleSetSummary = (s: string) => {
     setSummary(s);
-    sessionStorage.setItem('neuronotes_summary', s);
+    localStorage.setItem('neuronotes_summary', s);
   };
 
   const setMessages = (update: Message[] | ((prev: Message[]) => Message[])) => {
     setMessagesState(prev => {
       const next = typeof update === 'function' ? update(prev) : update;
-      sessionStorage.setItem('neuronotes_messages', JSON.stringify(next));
+      localStorage.setItem('neuronotes_messages', JSON.stringify(next));
       return next;
     });
   };
@@ -117,18 +117,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const handleSetGraphData = (data: GraphData | null) => {
     setGraphData(data);
     if (data) {
-      sessionStorage.setItem('neuronotes_graph', JSON.stringify(data));
+      localStorage.setItem('neuronotes_graph', JSON.stringify(data));
     } else {
-      sessionStorage.removeItem('neuronotes_graph');
+      localStorage.removeItem('neuronotes_graph');
     }
   };
 
   const handleSetQuizData = (data: QuizData | null) => {
     setQuizData(data);
     if (data) {
-      sessionStorage.setItem('neuronotes_quiz', JSON.stringify(data));
+      localStorage.setItem('neuronotes_quiz', JSON.stringify(data));
     } else {
-      sessionStorage.removeItem('neuronotes_quiz');
+      localStorage.removeItem('neuronotes_quiz');
     }
   };
 
@@ -143,7 +143,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }]);
     setGraphData(null);
     setQuizData(null);
-    sessionStorage.clear();
+    localStorage.clear();
   };
 
   return (

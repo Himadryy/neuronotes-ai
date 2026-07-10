@@ -1,80 +1,85 @@
-# NeuroNotes AI - RAG Pipeline
+<div align="center">
+  <h1>🧠 NeuroNotes AI</h1>
+  <p><strong>Transforming lecture notes into clear summaries, dynamic quizzes, and interactive study maps.</strong></p>
+  
+  [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/downloads/)
+  [![Next.js](https://img.shields.io/badge/Next.js-14+-black.svg)](https://nextjs.org/)
+  [![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-009688.svg)](https://fastapi.tiangolo.com/)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+</div>
 
-NeuroNotes AI is an AI-powered study assistant that helps students transform their notes into clear summaries, quizzes, and explanations to improve learning efficiency.
+<hr>
 
-## Features
-- **File Ingestion:** Accepts `.txt`, `.pdf`, `.png`, and `.jpg` file formats.
-- **OCR Support:** Built-in Tesseract OCR integration for extracting text from images and scanned PDFs.
-- **Document Chunking:** Efficiently splits long lecture notes into manageable chunks while preserving context using LangChain.
-- **Quiz Generation:** Autonomously generates challenging 5-question multiple-choice quizzes using Google's Gemini models.
-- **AI Chat:** Interactive chat tutor that uses your uploaded notes as context.
-- **Modern UI:** Premium dark-themed dashboard built with Next.js and Tailwind CSS.
+NeuroNotes AI is an advanced study assistant designed to ingest lecture materials and autonomously generate tailored study components. Built on a hybrid AI architecture (Ollama + Gemini), it provides students with a seamless learning interface.
 
-## Requirements
+## ✨ Features
+
+- **Document Ingestion:** Natively processes `.txt`, `.pdf`, `.png`, and `.jpg` via local chunking strategies.
+- **Computer Vision OCR:** Built-in Tesseract OCR integration for text extraction from unstructured images.
+- **Parallel AI Execution:** Async-optimized backend utilizing true multithreading (`asyncio.to_thread`) to guarantee non-blocking LLM calls.
+- **Adaptive Quiz Generation:** Synthesizes 5-question MCQs with strict output validation to handle local LLM anomalies.
+- **Real-Time Knowledge Graphs:** Visualizes contextual relationships extracted from your notes using ReactFlow.
+- **Local-First Cloud Fallback:** Prioritizes local Ollama inferences, falling back to Gemini APIs seamlessly when under heavy load.
+
+## 🛠️ Architecture
+
+- **Backend:** Python (FastAPI) handling LangChain processing, OCR, and AI orchestration.
+- **Frontend:** Next.js (TypeScript) powered by Tailwind CSS, featuring a premium glass-morphic UI.
+
+## 🚀 Getting Started
+
+### Prerequisites
 - Python 3.9+
 - Node.js 18+
-- [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) installed and added to your system PATH.
-- An active Google Gemini API Key.
+- [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) installed and mapped to your system `PATH`.
+- A Google Gemini API Key.
 
-## Setup Instructions
+### 1. Backend Setup (FastAPI)
 
-### Backend (Python)
+```bash
+git clone https://github.com/Himadryy/neuronotes-ai.git
+cd neuronotes-ai
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/Himadryy/neuronotes-ai.git
-   cd neuronotes-ai
-   ```
+# Create and activate virtual environment
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
 
-2. **Create a virtual environment:**
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows use: venv\Scripts\activate
-   ```
+# Install dependencies
+pip install -r requirements.txt
+```
 
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+Create a `.env` file in the root directory:
+```env
+GOOGLE_API_KEY=your-gemini-api-key
+```
 
-4. **Set your API Key:**
-   ```bash
-   # On macOS/Linux
-   export GOOGLE_API_KEY="your-gemini-api-key"
-   ```
+Start the API:
+```bash
+python main.py
+```
+*(The server will boot on `http://127.0.0.1:8000`)*
 
-5. **Start the FastAPI server:**
-   ```bash
-   python main.py
-   ```
+### 2. Frontend Setup (Next.js)
 
-### Frontend (Next.js)
+```bash
+cd frontend
 
-1. **Navigate to the frontend directory:**
-   ```bash
-   cd frontend
-   ```
+# Install Node dependencies
+npm install
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+# Start the development client
+npm run dev
+```
+*(The UI will boot on `http://localhost:3000`)*
 
-3. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
+## 📄 Core Endpoints
 
-## API Endpoints
+- `POST /api/upload`: Ingests multi-format documents and returns parsed text/metadata.
+- `POST /api/generate-quiz`: Generates context-aware assessments.
+- `POST /api/chat`: Engages in contextual Q&A based on the active memory state.
+- `POST /api/summarize`: Outputs rapid synthesis of uploaded content.
 
-### `POST /api/upload`
-Upload a document or image. Returns extracted text and chunk metadata.
-
-### `POST /api/generate-quiz`
-Generate a quiz based on text.
-
-### `POST /api/chat`
-Chat with AI using uploaded notes as context.
-
-### `POST /api/summarize`
-Generate a concise summary of your notes.
+---
+<div align="center">
+  <small>Built and maintained for the future.</small>
+</div>

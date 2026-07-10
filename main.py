@@ -38,6 +38,9 @@ USE_LOCAL_AI = os.getenv("USE_LOCAL_AI", "true").lower() == "true"
 LOCAL_OLLAMA_MODEL = os.getenv("LOCAL_OLLAMA_MODEL", "qwen2.5-coder:3b")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
+# Mock Data Mode to save API tokens
+USE_MOCK_DATA = os.getenv("USE_MOCK_DATA", "true").lower() == "true"
+
 # Path for logging user activities
 ACTIVITY_LOG_PATH = "user_activity.json"
 
@@ -130,24 +133,71 @@ async def root():
 
 @app.post("/api/upload")
 async def upload_notes(file: UploadFile = File(...)):
+    ALLOWED_EXTENSIONS = {".pdf", ".txt", ".docx", ".md"}
+    MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="No file uploaded.")
+
+    suffix = os.path.splitext(file.filename)[1].lower()
+    if suffix not in ALLOWED_EXTENSIONS:
+        raise HTTPException(status_code=400, detail=f"Unsupported file type: {suffix}. Allowed: {', '.join(ALLOWED_EXTENSIONS)}")
+    
+    if file.size and file.size > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="File too large. Maximum allowed size is 10MB.")
+
     temp_file_path = ""
     try:
-        suffix = os.path.splitext(file.filename)[1].lower()
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
             shutil.copyfileobj(file.file, tmp)
             temp_file_path = tmp.name
+        
+        # Check actual size on disk as a fallback
+        if os.path.getsize(temp_file_path) > MAX_FILE_SIZE:
+            raise HTTPException(status_code=413, detail="File too large. Maximum allowed size is 10MB.")
+
         extracted_text = extract_text_from_file(temp_file_path)
+        if not extracted_text.strip():
+            raise HTTPException(status_code=400, detail="Could not extract any text from the file.")
+            
         process_lecture_text(extracted_text, source_filename=file.filename)
-        log_activity("UPLOAD", {"filename": file.filename})
+        log_activity("UPLOAD", {"filename": file.filename, "size": os.path.getsize(temp_file_path)})
         return {"message": "File processed successfully", "text": extracted_text}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        log_activity("UPLOAD_ERROR", {"filename": file.filename, "error": str(e)})
+        raise HTTPException(status_code=500, detail=f"Failed to process file: {str(e)}")
     finally:
         if temp_file_path and os.path.exists(temp_file_path):
             os.remove(temp_file_path)
 
 @app.post("/api/generate-quiz")
 async def generate_quiz(request: QuizRequest):
+    if USE_MOCK_DATA:
+        await asyncio.sleep(1)
+        return {
+            "quiz": [
+                {
+                    "question": "What is the primary function of the mock data mode?",
+                    "options": ["To use up API tokens", "To test the frontend offline", "To slow down the app", "To cause errors"],
+                    "answer": "To test the frontend offline",
+                    "explanation": "Mock data allows testing without hitting real APIs."
+                },
+                {
+                    "question": "Which architecture pattern does NeuroNotes use?",
+                    "options": ["Monolithic", "Local-First-Cloud-Fallback", "Serverless Only", "Microservices"],
+                    "answer": "Local-First-Cloud-Fallback",
+                    "explanation": "It prioritizes Local AI and falls back to Gemini."
+                },
+                {
+                    "question": "What framework is the frontend built with?",
+                    "options": ["Vue", "Angular", "Next.js", "Svelte"],
+                    "answer": "Next.js",
+                    "explanation": "The frontend is built using Next.js."
+                }
+            ]
+        }
     async def _run(llm):
         return await generate_quiz_with_retries(request.text, llm)
     try:
@@ -161,6 +211,9 @@ async def generate_quiz(request: QuizRequest):
 
 @app.post("/api/summarize")
 async def summarize(request: SummaryRequest):
+    if USE_MOCK_DATA:
+        await asyncio.sleep(1)
+        return {"summary": "• This is a mock summary point generated offline.\n• The system bypassed AI to save tokens.\n• You can use this mode to test UI components and layout without restrictions.\n• Ensure to toggle USE_MOCK_DATA=false when demonstrating the real product."}
     async def _run(llm):
         from langchain_core.prompts import PromptTemplate
         prompt = PromptTemplate.from_template("Summarize into clear bullet points:\n\n{text}")
@@ -175,6 +228,9 @@ async def summarize(request: SummaryRequest):
 
 @app.post("/api/chat")
 async def chat(request: ChatRequest):
+    if USE_MOCK_DATA:
+        await asyncio.sleep(0.5)
+        return {"response": f"This is a mock response to your message: '{request.message}'. The system is currently in Dev Mode to conserve tokens. How else can I help you test the UI?"}
     async def _run(llm):
         from langchain_core.messages import HumanMessage, SystemMessage, AIMessage
         system_content = "You are a helpful study assistant."
@@ -196,6 +252,21 @@ async def chat(request: ChatRequest):
 
 @app.post("/api/knowledge-graph")
 async def extract_knowledge_graph(request: SummaryRequest):
+    if USE_MOCK_DATA:
+        await asyncio.sleep(1.5)
+        return {
+            "nodes": [
+                {"id": "n1", "label": "Mock Data"},
+                {"id": "n2", "label": "Frontend"},
+                {"id": "n3", "label": "UI Testing"},
+                {"id": "n4", "label": "State Management"}
+            ],
+            "edges": [
+                {"source": "n1", "target": "n2", "label": "enables"},
+                {"source": "n2", "target": "n3", "label": "requires"},
+                {"source": "n2", "target": "n4", "label": "includes"}
+            ]
+        }
     async def _run(llm):
         try:
             structured_llm = llm.with_structured_output(GraphResponse)

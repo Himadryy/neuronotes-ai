@@ -110,7 +110,7 @@ export function QuizGenerator() {
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="flex flex-col items-center justify-center p-16 glass-panel rounded-3xl relative overflow-hidden h-[500px]"
+        className="flex flex-col items-center justify-center p-16 glass-neon rounded-3xl relative overflow-hidden h-[500px]"
       >
         <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-purple-500/10" />
         <div className="relative mb-8">
@@ -136,7 +136,7 @@ export function QuizGenerator() {
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col items-center justify-center p-16 glass-panel shadow-2xl rounded-3xl relative overflow-hidden group min-h-[500px]"
+        className="flex flex-col items-center justify-center p-16 glass-neon shadow-2xl rounded-3xl relative overflow-hidden group min-h-[500px]"
       >
         <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 via-transparent to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
         
@@ -194,7 +194,7 @@ export function QuizGenerator() {
         initial="initial"
         animate="in"
         variants={pageVariants}
-        className="glass-panel rounded-3xl p-8 md:p-12 max-w-4xl mx-auto relative overflow-hidden shadow-2xl"
+        className="glass-neon rounded-3xl p-8 md:p-12 max-w-4xl mx-auto relative overflow-hidden shadow-2xl"
       >
         <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-emerald-500/10 blur-[100px] pointer-events-none" />
         
@@ -290,7 +290,7 @@ export function QuizGenerator() {
     <motion.div 
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="glass-panel rounded-3xl p-6 md:p-10 max-w-3xl mx-auto shadow-2xl relative overflow-hidden"
+      className="glass-neon rounded-3xl p-6 md:p-10 max-w-3xl mx-auto shadow-2xl relative overflow-hidden"
     >
       <div className="absolute top-0 inset-x-0 h-1 bg-slate-800">
         <motion.div 

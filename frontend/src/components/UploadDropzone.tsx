@@ -2,15 +2,15 @@
 
 import React, { useCallback, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Upload, X, FileText, CheckCircle, Cloud, Sparkles } from 'lucide-react';
+import { Upload, X, CheckCircle } from 'lucide-react';
 
 interface UploadDropzoneProps {
   onFileUpload: (file: File) => void;
   isLoading: boolean;
 }
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_TYPES = ['application/pdf', 'text/plain'];
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const ALLOWED_TYPES = ['application/pdf', 'text/plain', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
 
 export function UploadDropzone({ onFileUpload, isLoading }: UploadDropzoneProps) {
   const [dragActive, setDragActive] = useState(false);
@@ -20,11 +20,11 @@ export function UploadDropzone({ onFileUpload, isLoading }: UploadDropzoneProps)
   const validateFile = useCallback((file: File): boolean => {
     setError(null);
     if (!ALLOWED_TYPES.includes(file.type)) {
-      setError('Invalid file type. Only PDF and TXT files are allowed.');
+      setError('Invalid file type. Only PDF, TXT, and DOCX files are allowed.');
       return false;
     }
     if (file.size > MAX_FILE_SIZE) {
-      setError('File is too large. Maximum file size is 5MB.');
+      setError('File is too large. Maximum file size is 10MB.');
       return false;
     }
     return true;
@@ -71,7 +71,7 @@ export function UploadDropzone({ onFileUpload, isLoading }: UploadDropzoneProps)
   };
 
   return (
-    <div className="w-full space-y-4">
+    <div className="w-full max-w-4xl mx-auto space-y-6 mt-10">
       <AnimatePresence mode="wait">
         {!selectedFile ? (
           <motion.label
@@ -79,96 +79,52 @@ export function UploadDropzone({ onFileUpload, isLoading }: UploadDropzoneProps)
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95 }}
             htmlFor="dropzone-file"
-            className={`group flex flex-col items-center justify-center w-full h-72 border-2 border-dashed rounded-3xl cursor-pointer transition-all duration-300 relative overflow-hidden ${
+            className={`group flex flex-col items-center justify-center w-full h-[400px] border-2 border-dashed rounded-[3rem] cursor-pointer transition-all duration-500 relative overflow-hidden ${
               dragActive 
-                ? 'border-indigo-400 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 shadow-[0_0_40px_rgba(99,102,241,0.3)]' 
-                : 'border-white/20 hover:border-indigo-400/50 hover:bg-white/3'
+                ? 'border-pink-500 bg-pink-500/10 shadow-[0_0_60px_rgba(236,72,153,0.3)]' 
+                : 'border-white/10 glass-neon hover:border-pink-500/50 hover:bg-white/[0.04]'
             }`}
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
             onDragOver={handleDrag}
             onDrop={handleDrop}
           >
-            {/* Background effects */}
-            {dragActive && (
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="absolute inset-0 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 z-0 pointer-events-none"
-              />
-            )}
-            
+            {/* Background glowing orb inside dropzone */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden rounded-[3rem]">
+              <div className={`w-64 h-64 bg-pink-600/30 rounded-full blur-[80px] transition-opacity duration-500 ${dragActive ? 'opacity-100 scale-125' : 'opacity-0'}`} />
+            </div>
+
             <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="flex flex-col items-center justify-center relative z-10 text-center px-4 space-y-4"
+              className="flex flex-col items-center justify-center relative z-10 space-y-6"
+              animate={{ y: dragActive ? -10 : 0 }}
             >
-              {/* Icon */}
-              <motion.div 
-                whileHover={{ scale: 1.15, rotate: 5 }}
-                whileDrag={{ scale: 1.2 }}
-                animate={dragActive ? { scale: 1.15, y: -5 } : { scale: 1, y: 0 }}
-                className={`p-5 rounded-2xl transition-all duration-300 shadow-xl ${
-                  dragActive 
-                    ? 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-indigo-500/40' 
-                    : 'bg-gradient-to-br from-indigo-500/20 to-purple-600/20 text-indigo-400 group-hover:from-indigo-500/30 group-hover:to-purple-600/30'
-                }`}
-              >
-                {dragActive ? (
-                  <Cloud className="w-10 h-10" />
-                ) : (
-                  <Upload className="w-10 h-10" />
-                )}
-              </motion.div>
-
-              {/* Text content */}
-              <div className="space-y-2 max-w-sm">
-                <p className="text-lg font-bold">
-                  {dragActive ? (
-                    <span className="text-indigo-300 drop-shadow-[0_0_8px_rgba(99,102,241,0.4)]">Drop your file here</span>
-                  ) : (
-                    <>
-                      <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 to-purple-300">
-                        Drop your notes here
-                      </span>
-                      <br />
-                      <span className="text-base font-semibold text-slate-400">
-                        or <span className="text-indigo-400 group-hover:text-indigo-300 transition-colors">click to browse</span>
-                      </span>
-                    </>
-                  )}
-                </p>
-                <p className="text-sm text-slate-400 font-medium tracking-wide">
-                  PDF or TXT • Up to 5MB
-                </p>
+              <div className={`w-24 h-24 rounded-full flex items-center justify-center transition-all duration-500 ${
+                dragActive ? 'btn-neon scale-110' : 'bg-white/5 border border-white/10 group-hover:bg-white/10'
+              }`}>
+                <Upload className={`w-10 h-10 ${dragActive ? 'text-white' : 'text-slate-400 group-hover:text-pink-400'}`} />
               </div>
-
-              {/* Features */}
-              <motion.div 
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="flex items-center gap-4 pt-2 flex-wrap justify-center"
-              >
-                <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <Sparkles className="w-4 h-4 text-amber-400" />
-                  <span>AI Processing</span>
+              
+              <div className="text-center space-y-3">
+                <h3 className="text-3xl font-bold text-white tracking-tight">
+                  Drop your notes here
+                </h3>
+                <p className="text-lg text-slate-400">
+                  or <span className="text-pink-400 underline decoration-pink-400/30 underline-offset-4 decoration-2">browse files</span>
+                </p>
+                <div className="flex items-center justify-center gap-2 pt-4 opacity-70">
+                  <span className="text-sm font-medium bg-white/10 px-4 py-1.5 rounded-full text-slate-300">PDF</span>
+                  <span className="text-sm font-medium bg-white/10 px-4 py-1.5 rounded-full text-slate-300">TXT</span>
+                  <span className="text-sm font-medium bg-white/10 px-4 py-1.5 rounded-full text-slate-300">DOCX</span>
+                  <span className="text-sm font-medium text-slate-500 ml-2">Up to 10MB</span>
                 </div>
-                <div className="w-px h-4 bg-white/10" />
-                <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <FileText className="w-4 h-4 text-indigo-400" />
-                  <span>Instant Extract</span>
-                </div>
-              </motion.div>
+              </div>
             </motion.div>
-
-            <input 
-              id="dropzone-file" 
-              type="file" 
-              className="hidden" 
-              accept=".pdf,.txt"
-              onChange={handleChange} 
+            <input
+              id="dropzone-file"
+              type="file"
+              className="hidden"
+              accept=".pdf,.txt,.docx"
+              onChange={handleChange}
               disabled={isLoading}
             />
           </motion.label>
@@ -176,100 +132,61 @@ export function UploadDropzone({ onFileUpload, isLoading }: UploadDropzoneProps)
           <motion.div 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="glass-panel rounded-3xl overflow-hidden border border-indigo-500/20 relative group"
+            className="glass-neon rounded-[3rem] overflow-hidden relative group p-10 flex flex-col items-center justify-center text-center h-[400px]"
           >
-            {/* Background gradient */}
-            <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 to-purple-500/5 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-br from-pink-500/10 to-violet-500/10 pointer-events-none" />
+            
+            <motion.div 
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", bounce: 0.5 }}
+              className="w-24 h-24 rounded-full btn-neon flex items-center justify-center mb-6 shadow-[0_0_40px_rgba(236,72,153,0.5)]"
+            >
+              <CheckCircle className="w-12 h-12 text-white" />
+            </motion.div>
 
-            <div className="p-6 relative z-10 flex items-center justify-between">
-              <div className="flex items-center gap-4 flex-1 min-w-0">
-                <motion.div 
-                  whileHover={{ scale: 1.1 }}
-                  className="p-3 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl text-white shadow-lg shadow-indigo-500/40 flex-shrink-0"
-                >
-                  <FileText className="w-6 h-6" />
-                </motion.div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-base font-bold text-slate-100 truncate">{selectedFile.name}</p>
-                  <p className="text-sm text-slate-400 font-medium">
-                    {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
-                  </p>
+            <h3 className="text-3xl font-bold text-white mb-4">{selectedFile.name}</h3>
+            <p className="text-lg text-slate-400 font-medium mb-10">
+              {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
+            </p>
+
+            {isLoading ? (
+              <div className="flex flex-col items-center gap-4">
+                <div className="flex gap-2">
+                  <span className="w-3 h-3 bg-pink-500 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
+                  <span className="w-3 h-3 bg-violet-500 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                  <span className="w-3 h-3 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
                 </div>
+                <p className="text-pink-300 font-medium animate-pulse">Neuro is analyzing your document...</p>
               </div>
-
-              <div className="flex items-center gap-3 flex-shrink-0">
-                {isLoading ? (
-                  <motion.div 
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-full border border-indigo-500/30 text-indigo-300 text-sm font-semibold"
-                  >
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                      className="w-4 h-4 border-2 border-indigo-500/30 border-t-indigo-400 rounded-full"
-                    />
-                    <span>Processing...</span>
-                  </motion.div>
-                ) : (
-                  <>
-                    <motion.div
-                      initial={{ scale: 0, rotate: -180 }}
-                      animate={{ scale: 1, rotate: 0 }}
-                      transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-                    >
-                      <CheckCircle className="w-6 h-6 text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.6)]" />
-                    </motion.div>
-                    <motion.button 
-                      whileHover={{ scale: 1.15 }}
-                      whileTap={{ scale: 0.9 }}
-                      onClick={clearFile}
-                      className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition-all rounded-xl border border-transparent hover:border-rose-500/30"
-                      type="button"
-                    >
-                      <X className="w-5 h-5" />
-                    </motion.button>
-                  </>
-                )}
-              </div>
-            </div>
+            ) : (
+              <button
+                onClick={clearFile}
+                className="glass-neon px-8 py-3 rounded-full text-white hover:bg-rose-500/20 hover:border-rose-500/50 hover:text-rose-400 transition-all flex items-center gap-2"
+              >
+                <X className="w-5 h-5" />
+                Cancel & Upload Another
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Error message */}
       <AnimatePresence>
         {error && (
           <motion.div 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="p-4 rounded-xl bg-gradient-to-r from-rose-500/10 to-rose-900/5 border border-rose-500/30 text-rose-300 text-sm font-medium shadow-lg flex items-center gap-3"
+            exit={{ opacity: 0 }}
+            className="p-4 glass-neon bg-rose-500/10 border-rose-500/30 rounded-2xl flex items-center gap-3 text-rose-200 shadow-[0_0_20px_rgba(225,29,72,0.2)]"
           >
-            <AlertIcon className="w-5 h-5 flex-shrink-0" />
-            <span>{error}</span>
+            <div className="w-8 h-8 rounded-full bg-rose-500/20 flex items-center justify-center shrink-0">
+              <X className="w-5 h-5 text-rose-400" />
+            </div>
+            <p className="font-medium">{error}</p>
           </motion.div>
         )}
       </AnimatePresence>
     </div>
-  );
-}
-
-function AlertIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      {...props}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <line x1="12" y1="8" x2="12" y2="12" />
-      <line x1="12" y1="16" x2="12.01" y2="16" />
-    </svg>
   );
 }

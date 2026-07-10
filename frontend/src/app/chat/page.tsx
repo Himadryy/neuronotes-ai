@@ -6,7 +6,7 @@ import { Brain } from 'lucide-react';
 
 export default function ChatPage() {
   return (
-    <div className="min-h-full pb-16 px-6 md:px-8 lg:px-10 flex flex-col">
+    <div className="h-full pb-16 px-6 md:px-8 lg:px-10 flex flex-col">
       <div className="max-w-6xl mx-auto w-full space-y-8 flex-1 flex flex-col">
         {/* Header */}
         <motion.header 

@@ -2,23 +2,14 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Bot, User, AlertCircle, Sparkles } from 'lucide-react';
+import { Send, Bot, Loader2, Sparkles, Image as ImageIcon, Paperclip } from 'lucide-react';
 import { chatWithAI } from '@/services/api';
-import DOMPurify from 'isomorphic-dompurify';
 import { useAppContext } from '@/utils/AppContext';
-
-interface Message {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-}
 
 export function ChatInterface() {
   const { extractedText, messages, setMessages } = useAppContext();
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -27,182 +18,138 @@ export function ChatInterface() {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages, isLoading]);
+  }, [messages]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSend = async () => {
     if (!input.trim() || isLoading) return;
 
     const userMessage = input.trim();
     setInput('');
-    setError(null);
+    const newMessage = { id: Date.now().toString(), role: 'user' as const, content: userMessage };
     
-    const sanitizedInput = DOMPurify.sanitize(userMessage);
-
-    const newUserMessage: Message = {
-      id: Date.now().toString(),
-      role: 'user',
-      content: sanitizedInput
-    };
-    
-    setMessages(prev => [...prev, newUserMessage]);
+    setMessages(prev => [...prev, newMessage]);
     setIsLoading(true);
 
     try {
-      const history = messages.map(m => ({ role: m.role, content: m.content }));
-      const response = await chatWithAI(sanitizedInput, extractedText, history);
+      const historyForApi = messages.map(m => ({ role: m.role, content: m.content }));
+      const aiResponse = await chatWithAI(userMessage, extractedText, historyForApi);
       
-      const cleanResponse = DOMPurify.sanitize(response.response);
-      
-      const newAssistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: cleanResponse
-      };
-      
-      setMessages(prev => [...prev, newAssistantMessage]);
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Failed to get a response from the AI.');
-      }
+      setMessages(prev => [
+        ...prev,
+        { id: (Date.now() + 1).toString(), role: 'assistant', content: aiResponse.response }
+      ]);
+    } catch {
+      setMessages(prev => [
+        ...prev,
+        { id: (Date.now() + 1).toString(), role: 'assistant', content: 'Neuro is currently offline or experiencing issues. Please try again later.' }
+      ]);
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-14rem)] max-h-[850px] glass-panel rounded-3xl overflow-hidden relative shadow-2xl">
-      <div className="absolute inset-0 bg-gradient-to-b from-indigo-500/5 via-transparent to-purple-500/10 pointer-events-none" />
-      
-      <div className="flex items-center justify-between p-4 border-b border-white/5 bg-white/5 backdrop-blur-md relative z-10 hidden sm:flex">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center p-0.5">
-              <div className="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center">
-                <Bot className="w-5 h-5 text-indigo-400" />
-              </div>
-            </div>
-            <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-emerald-500 border-2 border-slate-900 rounded-full" />
+    <div className="h-full flex flex-col relative overflow-hidden">
+      {/* Header */}
+      <div className="w-full p-6 flex items-center justify-between z-20 relative bg-black/20 backdrop-blur-sm border-b border-white/5">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-full btn-neon flex items-center justify-center shadow-[0_0_15px_rgba(236,72,153,0.5)]">
+            <Bot className="w-7 h-7 text-white" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white tracking-wide">NeuroNotes Assistant</h3>
-            <p className="text-xs text-emerald-400 font-medium tracking-wider">ONLINE</p>
+            <h2 className="text-xl font-bold text-white flex items-center gap-2">
+              Neuro <span className="w-2.5 h-2.5 rounded-full bg-green-400 shadow-[0_0_10px_rgba(74,222,128,0.8)]"></span>
+            </h2>
+            <p className="text-sm text-pink-300/80 font-medium">Online</p>
           </div>
+        </div>
+        <div className="glass-neon px-5 py-2.5 rounded-full text-sm text-slate-300 flex items-center gap-2 border-pink-500/30 bg-pink-500/10">
+          <Sparkles className="w-4 h-4 text-pink-400" />
+          <span className="font-semibold text-pink-100">AI Active</span>
         </div>
       </div>
 
-      {/* Chat Messages */}
-      <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-8 custom-scrollbar relative z-10 scroll-smooth">
+      {/* Chat Area */}
+      <div className="flex-1 overflow-y-auto p-6 space-y-8 custom-scrollbar pb-40">
         <AnimatePresence initial={false}>
-          {messages.map((message) => (
-            <motion.div 
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ type: "spring", stiffness: 200, damping: 20 }}
-              key={message.id} 
-              className={`flex gap-4 ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
-            >
-              {message.role === 'assistant' && (
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-600/20 border border-white/10 text-indigo-400 flex items-center justify-center flex-shrink-0 mt-1 shadow-lg backdrop-blur-sm">
-                  <Bot className="w-5 h-5" />
-                </div>
-              )}
-              
-              <div 
-                className={`max-w-[85%] md:max-w-[75%] rounded-3xl px-6 py-4 shadow-lg backdrop-blur-md leading-relaxed ${
-                  message.role === 'user' 
-                    ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white rounded-tr-none shadow-indigo-500/20' 
-                    : 'bg-slate-800/80 border border-white/10 text-slate-200 rounded-tl-none'
-                }`}
+          {messages.map((msg) => {
+            const isUser = msg.role === 'user';
+            return (
+              <motion.div
+                key={msg.id}
+                initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ type: "spring", stiffness: 200, damping: 20 }}
+                className={`flex w-full ${isUser ? 'justify-end' : 'justify-start'}`}
               >
-                <div 
-                  className={`prose prose-invert max-w-none ${message.role === 'user' ? 'prose-p:text-white' : 'prose-p:text-slate-200'}`}
-                  dangerouslySetInnerHTML={{ __html: message.content }}
-                />
-              </div>
-
-              {message.role === 'user' && (
-                <div className="w-10 h-10 rounded-xl bg-slate-800/80 border border-white/10 text-slate-300 flex items-center justify-center flex-shrink-0 mt-1 shadow-lg backdrop-blur-sm">
-                  <User className="w-5 h-5" />
+                <div className={`flex max-w-[85%] md:max-w-[75%] gap-3 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
+                  {/* Avatar for AI */}
+                  {!isUser && (
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-500 to-violet-500 flex items-center justify-center shrink-0 mt-auto shadow-lg">
+                      <Bot className="w-5 h-5 text-white" />
+                    </div>
+                  )}
+                  
+                  {/* Bubble */}
+                  <div className={`px-6 py-4 text-[16px] leading-relaxed shadow-xl ${
+                    isUser 
+                      ? 'btn-neon rounded-[2rem] rounded-br-[0.5rem]' 
+                      : 'glass-neon bg-[#1a1a2e]/60 rounded-[2rem] rounded-bl-[0.5rem] border-white/10 text-slate-200'
+                  }`}>
+                    {msg.content}
+                  </div>
                 </div>
-              )}
-            </motion.div>
-          ))}
-
-          {isLoading && (
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.1 } }}
-              className="flex gap-4 justify-start"
-            >
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-600/20 border border-white/10 text-indigo-400 flex items-center justify-center flex-shrink-0 mt-1 shadow-lg backdrop-blur-sm relative overflow-hidden">
-                <Sparkles className="w-5 h-5 absolute opacity-50 animate-ping" />
-                <Bot className="w-5 h-5 relative z-10" />
-              </div>
-              <div className="glass-card rounded-3xl rounded-tl-none px-6 py-5 flex items-center gap-2 border border-white/5">
-                <motion.div 
-                  animate={{ y: [0, -8, 0] }} 
-                  transition={{ repeat: Infinity, duration: 0.6, delay: 0 }}
-                  className="w-2.5 h-2.5 bg-indigo-500 rounded-full" 
-                />
-                <motion.div 
-                  animate={{ y: [0, -8, 0] }} 
-                  transition={{ repeat: Infinity, duration: 0.6, delay: 0.2 }}
-                  className="w-2.5 h-2.5 bg-purple-500 rounded-full" 
-                />
-                <motion.div 
-                  animate={{ y: [0, -8, 0] }} 
-                  transition={{ repeat: Infinity, duration: 0.6, delay: 0.4 }}
-                  className="w-2.5 h-2.5 bg-pink-500 rounded-full" 
-                />
-              </div>
-            </motion.div>
-          )}
+              </motion.div>
+            );
+          })}
         </AnimatePresence>
-        <div ref={messagesEndRef} className="h-4" />
-      </div>
 
-      <AnimatePresence>
-        {error && (
-          <motion.div 
+        {isLoading && (
+          <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="px-5 py-3 mx-4 mb-4 flex items-center gap-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 text-sm font-medium rounded-xl backdrop-blur-md relative z-10"
+            className="flex justify-start w-full"
           >
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
-            {error}
+            <div className="flex gap-3 max-w-[80%]">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-pink-500 to-violet-500 flex items-center justify-center mt-auto shadow-lg">
+                <Bot className="w-5 h-5 text-white" />
+              </div>
+              <div className="px-6 py-4 glass-neon bg-[#1a1a2e]/60 rounded-[2rem] rounded-bl-[0.5rem] flex items-center gap-3">
+                <Loader2 className="w-5 h-5 text-pink-400 animate-spin" />
+                <span className="text-pink-300 font-medium">Neuro is typing...</span>
+              </div>
+            </div>
           </motion.div>
         )}
-      </AnimatePresence>
+        <div ref={messagesEndRef} />
+      </div>
 
-      {/* Input Area */}
-      <div className="p-4 md:p-6 border-t border-white/5 bg-slate-900/60 backdrop-blur-xl relative z-10">
-        <form onSubmit={handleSubmit} className="flex gap-3 max-w-4xl mx-auto relative group">
-          <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl opacity-20 group-hover:opacity-40 transition-opacity duration-300 blur" />
+      {/* Floating Input Area */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl z-30">
+        <div className="glass-neon rounded-[2.5rem] p-2 pl-6 flex items-center gap-3 shadow-[0_10px_50px_rgba(0,0,0,0.6)] border-white/20 bg-[#0f0f15]/90 backdrop-blur-3xl">
+          <button className="text-slate-400 hover:text-pink-400 transition-colors p-2">
+            <Paperclip className="w-5 h-5" />
+          </button>
+          <button className="text-slate-400 hover:text-pink-400 transition-colors p-2">
+            <ImageIcon className="w-5 h-5" />
+          </button>
+          
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Message NeuroNotes AI..."
-            className="flex-1 bg-slate-900 border border-white/10 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/50 text-white rounded-2xl px-6 py-4 outline-none transition-all placeholder:text-slate-500 relative z-10 text-base shadow-inner"
-            disabled={isLoading}
+            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+            placeholder="Type your message..."
+            className="flex-1 bg-transparent border-none outline-none text-white px-2 py-4 placeholder:text-slate-500 text-[16px]"
           />
           <button
-            type="submit"
+            onClick={handleSend}
             disabled={!input.trim() || isLoading}
-            className="relative z-10 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-2xl px-6 py-4 flex items-center justify-center transition-colors shadow-lg group/btn overflow-hidden"
+            className="w-14 h-14 rounded-full btn-neon flex items-center justify-center disabled:opacity-50 disabled:scale-100 shrink-0 shadow-lg"
           >
-            {!isLoading && <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 to-purple-600 opacity-0 group-hover/btn:opacity-100 transition-opacity" />}
-            <Send className="w-5 h-5 relative z-10 transition-transform group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1" />
+            <Send className="w-5 h-5 text-white ml-1" />
           </button>
-        </form>
-        <p className="text-center text-xs text-slate-500 mt-4 tracking-wide font-medium">
-          NeuroNotes AI can make mistakes. Consider verifying important information.
-        </p>
+        </div>
       </div>
     </div>
   );

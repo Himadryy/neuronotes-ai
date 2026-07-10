@@ -131,7 +131,7 @@ export function KnowledgeGraph() {
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="flex flex-col h-[650px] w-full items-center justify-center glass-panel rounded-3xl relative overflow-hidden shadow-2xl"
+        className="flex flex-col h-[650px] w-full items-center justify-center glass-neon rounded-3xl relative overflow-hidden shadow-2xl"
       >
         <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-purple-500/10 pointer-events-none" />
         <div className="relative mb-6">
@@ -155,7 +155,7 @@ export function KnowledgeGraph() {
       <motion.div 
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="flex flex-col h-[650px] w-full items-center justify-center glass-panel rounded-3xl p-8 text-center"
+        className="flex flex-col h-[650px] w-full items-center justify-center glass-neon rounded-3xl p-8 text-center"
       >
         <AlertCircle className="w-14 h-14 text-rose-500 mb-5 drop-shadow-[0_0_15px_rgba(244,63,94,0.4)]" />
         <h3 className="text-2xl font-bold text-white mb-3">Failed to load Knowledge Graph</h3>
@@ -175,7 +175,7 @@ export function KnowledgeGraph() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 100 }}
-      className="h-[650px] w-full glass-panel rounded-3xl overflow-hidden shadow-2xl relative"
+      className="h-[650px] w-full glass-neon rounded-3xl overflow-hidden shadow-2xl relative"
     >
       <div className="absolute inset-0 bg-gradient-to-tr from-indigo-900/20 to-purple-900/20 pointer-events-none z-0" />
       

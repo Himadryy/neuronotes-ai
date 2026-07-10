@@ -6,7 +6,7 @@ import { Zap } from 'lucide-react';
 
 export default function GraphPage() {
   return (
-    <div className="min-h-full pb-16 px-6 md:px-8 lg:px-10">
+    <div className="h-full pb-16 px-6 md:px-8 lg:px-10">
       <div className="max-w-7xl mx-auto space-y-10">
         {/* Header */}
         <motion.header 
